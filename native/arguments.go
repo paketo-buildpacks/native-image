@@ -91,7 +91,8 @@ func (u UserFileArguments) Configure(inputArgs []string) ([]string, string, erro
 		fileArgs = strings.Split(string(rawArgs), " ")
 	}
 
-	if containsArg("-jar", fileArgs) {
+	// Quarkus 4 quotes every argument, "-jar" included
+	if containsArg("-jar", fileArgs) || containsArg(`"-jar"`, fileArgs) {
 		fileArgs = replaceJarArguments(fileArgs)
 		newArgList := strings.Join(fileArgs, " ")
 		if err = os.WriteFile(u.ArgumentsFile, []byte(newArgList), 0644); err != nil {
@@ -194,26 +195,22 @@ func (j JarArguments) Configure(inputArgs []string) ([]string, string, error) {
 
 func replaceJarArguments(fileArgs []string) []string {
 	var tmpArgs, modifiedArgs []string
-	var skip, skipTillQuote bool
+	var skip bool
 	var className string
 
 	for i, inputArg := range fileArgs {
-		if strings.HasPrefix(inputArg, `"`) {
-			skipTillQuote = true
+		// first half of a quoted jar name that holds a space
+		if skip && strings.HasPrefix(inputArg, `"`) && !strings.HasSuffix(inputArg, `"`) {
 			continue
-		}
-
-		if skipTillQuote && strings.HasSuffix(inputArg, `"`) {
-			skipTillQuote = false
 		}
 
 		if skip {
 			skip = false
-			className = strings.TrimSuffix(fileArgs[i], ".jar")
+			className = strings.TrimSuffix(strings.Trim(fileArgs[i], `"`), ".jar")
 			continue
 		}
 
-		if inputArg == "-jar" {
+		if strings.Trim(inputArg, `"`) == "-jar" {
 			skip = true
 			continue
 		}
@@ -224,7 +221,7 @@ func replaceJarArguments(fileArgs []string) []string {
 	for i, inputArg := range tmpArgs {
 		// drop the image name when it repeats the jar name, but never a token following an
 		// option, which may be its value rather than the image name
-		if inputArg == className && (i == 0 || !strings.HasPrefix(tmpArgs[i-1], "-")) {
+		if strings.Trim(inputArg, `"`) == className && (i == 0 || !strings.HasPrefix(strings.Trim(tmpArgs[i-1], `"`), "-")) {
 			continue
 		}
 		modifiedArgs = append(modifiedArgs, inputArg)
