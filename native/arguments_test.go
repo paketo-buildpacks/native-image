@@ -234,10 +234,10 @@ func testArguments(t *testing.T, context spec.G, it spec.S) {
 			}.Configure(inputArgs)
 			Expect(err).ToNot(HaveOccurred())
 			Expect(startClass).To(Equal("test-start-class"))
-			Expect(args).To(HaveLen(5))
+			Expect(args).To(HaveLen(6))
 			Expect(args).To(Equal([]string{
 				"stuff",
-				fmt.Sprintf("-H:Name=%s/test-start-class", layer.Path),
+				"-o", filepath.Join(layer.Path, "test-start-class"),
 				"-cp",
 				fmt.Sprintf("%s:%s", ctx.Application.Path, "manifest-class-path"),
 				"test-start-class"}))
@@ -271,13 +271,30 @@ func testArguments(t *testing.T, context spec.G, it spec.S) {
 				}.Configure(inputArgs)
 				Expect(err).ToNot(HaveOccurred())
 				Expect(startClass).To(Equal("test-start-class"))
-				Expect(args).To(HaveLen(5))
+				Expect(args).To(HaveLen(6))
 				Expect(args).To(Equal([]string{
 					"stuff",
-					fmt.Sprintf("-H:Name=%s/test-start-class", layer.Path),
+					"-o", filepath.Join(layer.Path, "test-start-class"),
 					"-cp",
 					"some-classpath",
 					"test-start-class"}))
+			})
+
+			it("passes the layer output path as one argument after user options", func() {
+				_, _, err := props.Set("Start-Class", "com.example.Application")
+				Expect(err).NotTo(HaveOccurred())
+
+				args, _, err := native.ExplodedJarArguments{
+					LayerPath: filepath.Join(layer.Path, "native image"),
+					Manifest:  props,
+				}.Configure([]string{"-o", "user-name"})
+				Expect(err).NotTo(HaveOccurred())
+				Expect(args).To(Equal([]string{
+					"-o", "user-name",
+					"-o", filepath.Join(layer.Path, "native image", "com.example.Application"),
+					"-cp", "some-classpath",
+					"com.example.Application",
+				}))
 			})
 		})
 	})
