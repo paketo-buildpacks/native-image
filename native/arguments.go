@@ -156,7 +156,7 @@ func (e ExplodedJarArguments) Configure(inputArgs []string) ([]string, string, e
 	}
 
 	inputArgs = append(inputArgs,
-		fmt.Sprintf("-H:Name=%s", filepath.Join(e.LayerPath, startClass)),
+		"-o", filepath.Join(e.LayerPath, startClass),
 		"-cp", cp,
 		startClass,
 	)

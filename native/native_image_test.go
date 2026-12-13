@@ -128,7 +128,7 @@ func testNativeImage(t *testing.T, context spec.G, it spec.S) {
 				"--no-fallback",
 				"test-argument-1",
 				"test-argument-2",
-				fmt.Sprintf("-H:Name=%s", filepath.Join(layer.Path, "test-start-class")),
+				"-o", filepath.Join(layer.Path, "test-start-class"),
 				"-cp", "some-classpath",
 				"test-start-class",
 			}))
@@ -164,7 +164,7 @@ func testNativeImage(t *testing.T, context spec.G, it spec.S) {
 				"--no-fallback",
 				"test-argument-1",
 				"test-argument-2",
-				fmt.Sprintf("-H:Name=%s", filepath.Join(layer.Path, "test-start-class")),
+				"-o", filepath.Join(layer.Path, "test-start-class"),
 				"-cp",
 				strings.Join([]string{
 					ctx.Application.Path,
@@ -191,7 +191,7 @@ func testNativeImage(t *testing.T, context spec.G, it spec.S) {
 			Expect(execution.Args).To(Equal([]string{
 				"--no-fallback",
 				fmt.Sprintf("@%s", argsFile),
-				fmt.Sprintf("-H:Name=%s", filepath.Join(layer.Path, "test-start-class")),
+				"-o", filepath.Join(layer.Path, "test-start-class"),
 				"-cp",
 				strings.Join([]string{
 					ctx.Application.Path,
@@ -240,7 +240,7 @@ func testNativeImage(t *testing.T, context spec.G, it spec.S) {
 				"--force-fallback",
 				"test-argument-1",
 				"test-argument-2",
-				fmt.Sprintf("-H:Name=%s", filepath.Join(layer.Path, "test-start-class")),
+				"-o", filepath.Join(layer.Path, "test-start-class"),
 				"-cp",
 				strings.Join([]string{
 					ctx.Application.Path,
@@ -285,7 +285,7 @@ func testNativeImage(t *testing.T, context spec.G, it spec.S) {
 				"--auto-fallback",
 				"test-argument-1",
 				"test-argument-2",
-				fmt.Sprintf("-H:Name=%s", filepath.Join(layer.Path, "test-start-class")),
+				"-o", filepath.Join(layer.Path, "test-start-class"),
 				"-cp",
 				strings.Join([]string{
 					ctx.Application.Path,
@@ -315,7 +315,7 @@ func testNativeImage(t *testing.T, context spec.G, it spec.S) {
 				"--no-fallback",
 				"test-argument-1",
 				"test-argument-2",
-				fmt.Sprintf("-H:Name=%s", filepath.Join(layer.Path, "test-main-class")),
+				"-o", filepath.Join(layer.Path, "test-main-class"),
 				"-cp",
 				strings.Join([]string{
 					ctx.Application.Path,
@@ -410,7 +410,7 @@ func testNativeImage(t *testing.T, context spec.G, it spec.S) {
 				"-H:+StaticExecutableWithDynamicLibC",
 				"test-argument-1",
 				"test-argument-2",
-				fmt.Sprintf("-H:Name=%s", filepath.Join(layer.Path, "test-start-class")),
+				"-o", filepath.Join(layer.Path, "test-start-class"),
 				"-cp",
 				strings.Join([]string{
 					ctx.Application.Path,
